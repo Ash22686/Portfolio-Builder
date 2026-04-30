@@ -1,163 +1,293 @@
 # Portfolio Architect
 
-A powerful web application that generates complete, customizable portfolio websites from your resume. Built by **Baladitya**.
+A powerful web application that generates complete, customizable portfolio websites from your resume using AI (Google Gemini). Built with a **modern monorepo structure** for independent frontend (Vercel) and backend (Render) deployment.
 
-## 📋 Project Overview
+---
 
-Portfolio Architect is an intelligent portfolio generation platform that transforms your professional resume into a fully-functional, production-ready portfolio website. Users can:
+## 📦 Project Structure
 
-- **Create an Account** - Sign up securely with MongoDB Atlas backend
-- **Input Resume Data** - Fill out a comprehensive resume form
-- **Generate Portfolios** - Choose from multiple tech stacks (HTML/CSS/JS, React, Next.js)
-- **Live Preview** - View generated code in real-time using WebContainer sandbox
-- **View & Edit Code** - Syntax-highlighted code viewer with file browser
-- **Download Projects** - Export entire projects as ZIP files
-- **Persist Sessions** - Stay logged in with JWT authentication
+```
+portfolio-builder/
+├── frontend/                    # React SPA for Vercel deployment
+│   ├── src/
+│   │   ├── components/          # React components
+│   │   ├── services/            # API & AI services
+│   │   ├── test/                # Sandbox testing utilities
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json             # Frontend dependencies only
+│   ├── vite.config.ts           # Vite configuration
+│   ├── tsconfig.json
+│   ├── index.html
+│   ├── .env.local               # Local dev environment
+│   ├── .env.production          # Production environment
+│   └── vercel.json              # Vercel deployment config
+│
+├── backend/                     # Express API for Render deployment
+│   ├── server.ts                # Express server entry point
+│   ├── routes/                  # API route handlers
+│   ├── middleware/              # Express middleware (auth, etc.)
+│   ├── models/                  # MongoDB schemas
+│   ├── package.json             # Backend dependencies only
+│   ├── tsconfig.json            # Backend TypeScript config
+│   ├── .env.local               # Local dev environment
+│   └── render.yaml              # Render deployment config
+│
+├── package.json                 # Root monorepo package.json
+├── .gitignore
+└── README.md
+```
 
-### 🛠 Tech Stack
+---
 
-**Frontend:**
-- React 19 with TypeScript
-- Vite 6.2 for lightning-fast builds
-- Tailwind CSS 4.1 for styling
-- Framer Motion for animations
-- Prism React Renderer for code highlighting
+## 🛠 Tech Stack
 
-**Backend:**
-- Express.js with Node.js (ES modules)
-- MongoDB Atlas for cloud database
-- Mongoose ODM for data validation
-- JWT for secure authentication
-- bcryptjs for password hashing
+### Frontend
+- **Framework:** React 19 with TypeScript
+- **Build Tool:** Vite 6.2
+- **Styling:** Tailwind CSS 4.1
+- **Animations:** Framer Motion
+- **Code Highlighting:** Prism React Renderer
+- **Deployment:** Vercel (SPA Hosting)
 
-**Sandbox & Preview:**
-- WebContainer API for in-browser execution
-- Supports HTML, React, and framework projects
-- Real-time dev server with hot reload
+### Backend
+- **Runtime:** Node.js 20+ (ES modules)
+- **Server:** Express.js 4.21
+- **Database:** MongoDB Atlas (Mongoose ODM)
+- **Authentication:** JWT + bcryptjs
+- **Deployment:** Render (API Server)
 
-## 🚀 Quick Start
+### AI & Sandbox
+- **AI Generation:** Google Gemini API
+- **Sandbox Execution:** WebContainer API (Stackblitz)
+- **Code Export:** jszip for project download
+
+---
+
+## 🚀 Local Development Setup
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn package manager
+- Node.js v18+
+- npm or yarn
+- MongoDB Atlas account (optional for local testing)
 
-### Installation & Setup
+### Installation
 
-1. **Clone the repository**
+1. **Clone and navigate to project**
    ```bash
-   git clone https://github.com/sm00th76/Portfolio-Builder.git
+   git clone <repository-url>
    cd Portfolio-Builder
    ```
 
-2. **Install dependencies**
+2. **Install dependencies for all packages**
    ```bash
-   npm install
+   npm run install:all
    ```
 
-3. **Configure environment variables**
-   - Copy `.env.example` to `.env` in the project root
-   - Follow the [AUTH_SETUP.md](./AUTH_SETUP.md) guide for MongoDB Atlas setup
-   - Add your credentials to `.env`
-
-4. **Start the development server**
+3. **Setup Frontend Environment**
    ```bash
+   # frontend/.env.local
+   VITE_API_URL=http://localhost:5001
+   VITE_GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+
+4. **Setup Backend Environment**
+   ```bash
+   # backend/.env.local
+   PORT=5001
+   MONGO_URI=mongodb://localhost:27017/portfolio-builder
+   JWT_SECRET=your_jwt_secret_here
+   CORS_ORIGIN=http://localhost:5173
+   NODE_ENV=development
+   ```
+
+5. **Start both servers in separate terminals**
+   
+   **Terminal 1 - Backend:**
+   ```bash
+   cd backend
    npm run dev
+   # Server runs on http://localhost:5001
    ```
 
-5. **Access the application**
-   - Open your browser and navigate to `http://localhost:5173`
+   **Terminal 2 - Frontend:**
+   ```bash
+   cd frontend
+   npm run dev
+   # App runs on http://localhost:5173
+   ```
+
+6. **Access the application**
+   - Open `http://localhost:5173` in your browser
    - Create an account to get started
 
-## 📁 Project Structure
+---
+
+## 🔐 Authentication Flow
 
 ```
-/src
-  ├── components/
-  │   ├── ResumeForm.tsx          # Resume input form
-  │   ├── ProjectWorkspace.tsx    # Code editor & live preview
-  │   └── LoginSignup.tsx         # Authentication UI
-  ├── services/
-  │   ├── gemini.ts              # AI portfolio generation
-  │   └── auth.ts                # Authentication API client
-  ├── test/
-  │   └── fixtures/              # Mock project data for testing
-  └── App.tsx                    # Main application entry
-  
-/server
-  ├── models/
-  │   └── User.ts                # MongoDB user schema
-  ├── routes/
-  │   └── auth.ts                # Authentication endpoints
-  ├── middleware/
-  │   └── auth.ts                # JWT verification middleware
-  └── server.ts                  # Express server configuration
+User → Frontend (localStorage JWT) → Backend API (CORS)
+                                      └─ MongoDB (user validation)
 ```
 
-## 🔐 Authentication
+- **Sign Up:** Create account with email, password, name
+- **Login:** Authenticate and receive JWT token
+- **Token Storage:** JWT persisted in browser localStorage
+- **API Calls:** JWT included in `Authorization: Bearer <token>` header
+- **Logout:** Clear token from localStorage
 
-The app uses JWT-based authentication with the following flow:
+---
 
-1. **Sign Up** - Create account with email, password, and name
-2. **Login** - Authenticate with existing credentials
-3. **Token Storage** - JWT stored in browser localStorage
-4. **Auto-Session** - Token verified on app load for persistent sessions
-5. **Logout** - Clear token and return to login
+## 📡 API Endpoints
 
-See [AUTH_SETUP.md](./AUTH_SETUP.md) for detailed MongoDB Atlas configuration.
+All endpoints prefixed with `/api`:
 
-## 🎨 Key Features
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST | `/auth/signup` | ❌ | Create new user account |
+| POST | `/auth/login` | ❌ | Authenticate user |
+| GET | `/auth/me` | ✅ | Get current user profile |
+| GET | `/health` | ❌ | Health check endpoint |
 
-### Resume to Portfolio Generation
-- Input professional resume details
-- Generate complete portfolio code automatically
-- Choose from multiple modern tech stacks
+---
 
-### Live Code Preview
-- Real-time sandbox environment powered by WebContainer
-- Supports HTML, React, and Next.js projects
-- Instant visual feedback on generated code
+## 🚀 Deployment
 
-### Code Viewer & Editor
-- Syntax highlighting for all file types
-- File browser navigation
-- One-click copy functionality
+### Frontend (Vercel)
 
-### Project Export
-- Download complete projects as ZIP files
-- Includes all source code and assets
-- Ready for deployment
+1. **Connect repository to Vercel**
+   ```bash
+   vercel
+   ```
+
+2. **Configure build settings**
+   - Build Command: `npm run build` (from `frontend/` directory)
+   - Output Directory: `dist`
+   - Root Directory: `frontend`
+
+3. **Set environment variables in Vercel Dashboard**
+   ```
+   VITE_API_URL=https://portfolio-builder-api.onrender.com
+   VITE_GEMINI_API_KEY=<your-gemini-key>
+   ```
+
+### Backend (Render)
+
+1. **Create new Web Service on Render**
+   - Connect GitHub repository
+
+2. **Configure build and start commands**
+   ```
+   Build: npm run build
+   Start: npm start
+   ```
+
+3. **Set environment variables**
+   ```
+   PORT=5001
+   MONGO_URI=<MongoDB Atlas URI>
+   JWT_SECRET=<secure-random-secret>
+   CORS_ORIGIN=https://<your-vercel-domain>.vercel.app
+   NODE_ENV=production
+   ```
+
+4. **Update Frontend**
+   - Change `VITE_API_URL` in Vercel to Render backend URL
+
+---
+
+## 🧪 Testing
+
+### Local Testing Checklist
+
+- [ ] Both servers start without errors
+- [ ] Frontend loads at `http://localhost:5173`
+- [ ] Backend health check: `http://localhost:5001/api/health`
+- [ ] Create account and log in
+- [ ] Generate a portfolio
+- [ ] View code in Code tab
+- [ ] Preview live project (HTML or WebContainer)
+- [ ] Download project as ZIP
+
+### Browser Console
+- Check for CORS errors
+- Verify API calls in Network tab
+- Inspect JWT token in localStorage
+
+---
+
+## 🔑 Environment Variables Checklist
+
+### Frontend (`frontend/.env.local` and `frontend/.env.production`)
+- `VITE_API_URL` - Backend API URL
+- `VITE_GEMINI_API_KEY` - Google Gemini API key
+
+### Backend (`backend/.env.local` and `.env` for production)
+- `PORT` - Server port (default: 5001)
+- `MONGO_URI` - MongoDB connection string
+- `JWT_SECRET` - Secret key for JWT signing
+- `CORS_ORIGIN` - Allowed frontend domain
+- `NODE_ENV` - Development or production
+
+---
 
 ## 📝 Available Scripts
 
+### Root Level
 ```bash
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run install:all    # Install dependencies in all folders
+npm run build          # Build both frontend and backend
+npm run lint           # Run linters for both projects
 ```
 
-## 🐞 Troubleshooting
+### Frontend
+```bash
+cd frontend
+npm run dev            # Start Vite dev server (port 5173)
+npm run build          # Build for production
+npm run preview        # Preview production build locally
+npm run lint           # TypeScript type checking
+```
 
-**Issue:** "MongoDB connection failed"
-- Ensure `.env` has valid `MONGO_URI` from MongoDB Atlas
-- Check network access list includes your IP
+### Backend
+```bash
+cd backend
+npm run dev            # Start with tsx (auto-reload)
+npm run build          # Compile TypeScript to dist/
+npm run start          # Run compiled JavaScript
+npm run lint           # TypeScript type checking
+```
 
-**Issue:** "WebContainer boot failed"
-- Clear browser cache and restart
-- Check browser console for detailed error messages
+---
 
-**Issue:** "Sandbox not loading"
-- Ensure project has valid `package.json` or `index.html`
-- Check network tab for any failed requests
+## 🐛 Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| **CORS errors in frontend** | Ensure `CORS_ORIGIN` in backend matches frontend URL |
+| **MongoDB connection failed** | Check `MONGO_URI` validity and network access in Atlas |
+| **Port 5001 already in use** | Change `PORT` in `backend/.env.local` |
+| **API calls return 401** | Verify JWT token in localStorage and `Authorization` header |
+| **WebContainer fails to boot** | Clear browser cache, ensure valid `package.json` in generated project |
+| **Gemini API errors** | Verify `VITE_GEMINI_API_KEY` and API quota in Google Cloud Console |
+
+---
 
 ## 📄 License
 
-Created by **sm00th** - Portfolio Architect Project
+MIT License - Feel free to use for personal and commercial projects.
 
 ## 🤝 Contributing
 
-Feel free to open issues and submit pull requests to improve Portfolio Architect.
+Contributions welcome! Please open issues and submit pull requests.
+
+---
+
+## 📚 Additional Resources
+
+- [Vercel Deployment Guide](./DEPLOYMENT.md#vercel)
+- [Render Deployment Guide](./DEPLOYMENT.md#render)
+- MongoDB Atlas: https://www.mongodb.com/atlas
+- Google Gemini API: https://ai.google.dev
+- WebContainer: https://webcontainers.io
+

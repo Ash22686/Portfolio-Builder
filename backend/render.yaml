@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: portfolio-builder-api
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 5001
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://<your-frontend-vercel-url>.vercel.app
+      - key: NODE_ENV
+        value: production
